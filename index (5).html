@@ -1,0 +1,1027 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Álbum de Hernán y su familia</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Fredoka', cursive;
+    background: #1a0f0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+}
+
+#scene {
+    width: 100vw;
+    height: calc(100dvh - 75px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#book-container {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.page {
+    background-color: #fef8e6;
+    background-image: radial-gradient(
+        circle at 50% 50%,
+        rgba(255,255,255,0.4),
+        transparent 80%
+    );
+    color: #3a2e2b;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.full-photo-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.photo-slot-full {
+    width: 100%;
+    height: 49%;
+    background: #eadecc;
+    border: 3px dashed #bba383;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1.1rem;
+    color: #7f6a55;
+    position: relative;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+}
+
+.info-page-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+    background: #fffdf5;
+    border-radius: 15px;
+    border: 2px solid #7cb9e8;
+    position: relative;
+}
+
+.animal-watermark {
+    position: absolute;
+    font-size: 6rem;
+    opacity: 0.15;
+    pointer-events: none;
+    right: 10px;
+    bottom: 10px;
+}
+
+.animal-sticker-large {
+    font-size: 3.5rem;
+    text-align: center;
+    margin: 5px 0;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+}
+
+.cloud-header {
+    background: #7cb9e8;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.form-row {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.dotted {
+    flex-grow: 1;
+    border-bottom: 2px dotted #b8966c;
+    margin-left: 8px;
+    height: 1.2em;
+}
+
+/* Controles */
+
+#controls {
+    position: fixed;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(36, 22, 16, 0.96);
+    padding: 9px 12px;
+    border-radius: 30px;
+    border: 2px solid #b8966c;
+    z-index: 10000;
+    width: max-content;
+    max-width: 96vw;
+}
+
+button {
+    background: #7cb9e8;
+    border: none;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-family: 'Fredoka', cursive;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:active {
+    background: #4b91c5;
+    transform: scale(0.96);
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+.page-num {
+    font-size: 0.85rem;
+    color: #f4e8cf;
+    white-space: nowrap;
+    min-width: 65px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    #controls {
+        gap: 6px;
+        padding: 7px 9px;
+    }
+
+    button {
+        padding: 9px 11px;
+        font-size: 0.82rem;
+    }
+
+    .page {
+        padding: 6px;
+    }
+
+    .info-page-container {
+        padding: 9px;
+    }
+
+    .cloud-header {
+        font-size: 1rem;
+        padding: 7px;
+    }
+
+    .form-row {
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+    }
+
+    .animal-sticker-large {
+        font-size: 2.5rem;
+    }
+
+    .photo-slot-full {
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    #scene {
+        height: calc(100dvh - 55px);
+    }
+
+    #controls {
+        bottom: 3px;
+        padding: 4px 8px;
+    }
+
+    button {
+        padding: 6px 12px;
+    }
+}
+
+/* Editor privado del álbum */
+#edit-toggle {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px;
+    z-index: 20000; padding: 7px 11px; font-size: .78rem;
+    background: #fffdf5; color: #234368; border: 2px solid #7cb9e8;
+    box-shadow: 0 2px 8px #0004;
+}
+#editor-panel {
+    display:none; position:fixed; z-index:19999; top:55px; right:10px;
+    width:min(340px, calc(100vw - 20px)); max-height:72dvh; overflow:auto;
+    background:#fffdf5; color:#3a2e2b; border:2px solid #7cb9e8;
+    border-radius:16px; padding:14px; box-shadow:0 8px 30px #0007;
+}
+#editor-panel.open { display:block; }
+#editor-panel h3 { color:#234368; margin-bottom:8px; }
+#editor-panel p { font-size:.82rem; line-height:1.35; margin:7px 0; }
+#editor-panel input[type=file] { width:100%; font-size:.78rem; margin:8px 0; }
+#editor-panel .editor-actions { display:flex; gap:7px; flex-wrap:wrap; margin-top:9px; }
+#editor-panel button { font-size:.82rem; padding:8px 11px; }
+#editor-status { font-size:.78rem; color:#386b45; margin-top:8px; }
+body.edit-mode .dotted {
+    min-width:35px; min-height:1.3em; border:1px dashed #7cb9e8;
+    border-radius:4px; padding:2px 4px; background:#fff;
+    outline:none; user-select:text; -webkit-user-select:text;
+}
+body.edit-mode .photo-slot-full {
+    border-style:solid; border-color:#7cb9e8; cursor:pointer;
+}
+.photo-slot-full.has-photo { border:0; background:#eadecc; overflow:hidden; }
+.photo-slot-full img { width:100%; height:100%; object-fit:contain; border-radius:9px; display:block; background:#eadecc; }
+.photo-slot-full .photo-hint {
+    position:absolute; left:4px; right:4px; bottom:4px; padding:3px;
+    border-radius:6px; background:#0008; color:white; font-size:.68rem;
+}
+
+.single-photo-page {
+    gap: 0;
+}
+.single-photo-page .photo-slot-full {
+    height: 100%;
+    min-height: 100%;
+    border-radius: 8px;
+}
+.photo-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    background: rgba(0,0,0,.94);
+    align-items: center;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+}
+.photo-lightbox.open { display: flex; }
+.photo-lightbox img {
+    display: block;
+    max-width: 97vw;
+    max-height: 92dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.photo-lightbox-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 1;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.92);
+    color: #222;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+@media (max-width:480px) {
+    #edit-toggle { top:max(7px, env(safe-area-inset-top)); right:7px; }
+    #editor-panel { top:48px; right:7px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="scene">
+    <div id="book-container">
+
+        <!-- PORTADA -->
+        <div class="page" data-density="hard"
+             style="background:#f4eee1;padding:20px;">
+
+            <div style="
+                border:3px dashed #7cb9e8;
+                height:100%;
+                border-radius:20px;
+                display:flex;
+                flex-direction:column;
+                align-items:center;
+                justify-content:center;
+                text-align:center;
+                padding:15px;">
+
+                <div style="font-size:4rem;margin-bottom:10px;">
+                    🦒 🦁 🐘
+                </div>
+
+                <div style="
+                    background:white;
+                    border:4px solid #7cb9e8;
+                    border-radius:30px;
+                    padding:15px;
+                    width:90%;">
+
+                    <span style="font-size:0.9rem;color:#666;">
+                        ÁLBUM DE FOTOS DE
+                    </span>
+
+                    <h1 style="font-size:2.2rem;color:#234368;">
+                        Hernán
+                    </h1>
+
+                    <h2 style="font-size:1.4rem;color:#e74c3c;">
+                        y su familia
+                    </h2>
+                </div>
+
+                <div style="font-size:3.5rem;margin-top:15px;">
+                    🦓 🐒 🦜
+                </div>
+
+                <p style="
+                    font-family:'Caveat',cursive;
+                    font-size:1.5rem;
+                    color:#7f6a55;
+                    margin-top:10px;">
+                    "Los animalitos del zoológico y mis recuerdos"
+                </p>
+            </div>
+        </div>
+
+        <!-- PRIMERA FOTO CON MAMÁ -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="cloud-header">Mi primera foto con mamá</div>
+                <div class="photo-slot-full" style="height:60%;">
+                    Fotografía #1 (Con Mamá)
+                </div>
+                <div>
+                    <div class="form-row"><span>📅 Fecha:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>👶 Edad:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>📍 Lugar:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🦒</div>
+            </div>
+        </div>
+
+        <!-- BIENVENIDO BEBÉ -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🐘</div>
+                <div class="cloud-header">Bienvenido, mi dulce bebé</div>
+                <div>
+                    <div class="form-row"><span>Nombre:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Nacido en:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Hora:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Día / Mes / Año:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Lugar:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Doctor:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Altura / Peso:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>RH:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🐘 🐒</div>
+            </div>
+        </div>
+
+        <!-- PRIMERA FOTO -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="cloud-header">Mi primera foto</div>
+                <div class="photo-slot-full" style="height:55%;">
+                    Fotografía #2 (Mi primera foto)
+                </div>
+                <div>
+                    <div class="form-row"><span>Mis ojos:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Mi nariz / boca:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>Mamá y Papá:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🦁</div>
+            </div>
+        </div>
+
+        <!-- PRIMER DÍA EN CASA -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🐒</div>
+                <div class="cloud-header">Mi primer día en casa</div>
+                <div>
+                    <div class="form-row"><span>📅 Fecha:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🌦️ El tiempo:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>👋 Primer visita:</span><div class="dotted"></div></div>
+                    <div style="margin-top:10px;font-weight:bold;">Sus comentarios:</div>
+                    <div class="dotted" style="margin-top:5px;"></div>
+                    <div class="dotted" style="margin-top:5px;"></div>
+                </div>
+                <div class="animal-sticker-large">🐒 🦜</div>
+            </div>
+        </div>
+
+        <!-- PRIMERA SALIDA -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🦓</div>
+                <div class="cloud-header">Mi primera salida</div>
+                <div>
+                    <div class="form-row"><span>📅 Fecha:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>📍 Lugar:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>👥 Con quién:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🚗 Cómo fuimos:</span><div class="dotted"></div></div>
+                    <div style="margin-top:10px;font-weight:bold;">Cosas divertidas:</div>
+                    <div class="dotted" style="margin-top:5px;"></div>
+                </div>
+                <div class="animal-sticker-large">🦓 🦒</div>
+            </div>
+        </div>
+
+        <!-- VACACIONES -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🦜</div>
+                <div class="cloud-header">Mis primeras vacaciones</div>
+                <div>
+                    <div class="form-row"><span>📅 Fecha:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>📍 Lugar:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🎒 Actividades:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>👥 Con quién:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🦜 🐘</div>
+            </div>
+        </div>
+
+        <!-- RECUERDOS -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🦁</div>
+                <div class="cloud-header">Mis primeros recuerdos</div>
+                <div>
+                    <div class="form-row"><span>🐾 Gateos:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>👣 Primer paso:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🗣️ Primeras palabras:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>✨ Otro recuerdo:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🦁 🐒</div>
+            </div>
+        </div>
+
+        <!-- FAVORITOS -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="animal-watermark">🦒</div>
+                <div class="cloud-header">Mis favoritos</div>
+                <div>
+                    <div class="form-row"><span>🍲 Comidas:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🧸 Juguetes:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🎵 Canciones:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🎨 Actividades:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🌳 Lugares:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🦒 🦓 🐘</div>
+            </div>
+        </div>
+
+        <!-- CUMPLEAÑOS -->
+        <div class="page">
+            <div class="info-page-container">
+                <div class="cloud-header">Mi primer cumpleaños</div>
+                <div class="photo-slot-full" style="height:55%;">
+                    Fotografía #3 (Cumpleaños)
+                </div>
+                <div>
+                    <div class="form-row"><span>📅 Fecha:</span><div class="dotted"></div></div>
+                    <div class="form-row"><span>🥳 Celebración:</span><div class="dotted"></div></div>
+                </div>
+                <div class="animal-sticker-large">🎂 🦁</div>
+            </div>
+        </div>
+
+        <!-- GALERÍA AUTOMÁTICA -->
+        <script id="gallery-marker">
+        </script>
+
+    </div>
+</div>
+
+
+<!-- Editor privado: los cambios se guardan solo en este dispositivo -->
+<button id="edit-toggle" type="button">✏️ Editar</button>
+<section id="editor-panel" aria-label="Editar álbum">
+    <h3>Editar álbum</h3>
+    <p>Selecciona una carpeta con las fotos. Para que se coloquen automáticamente, nómbralas foto-01.jpg, foto-02.jpg… hasta foto-63.jpg. Las primeras tres fotos corresponden a mamá, mi primera foto y mi primer cumpleaños; después continúa la galería hasta la foto 63.</p>
+    <label for="zip-input"><strong>Subir todas las fotos en un ZIP</strong></label>
+    <input id="zip-input" type="file" accept=".zip,application/zip">
+    <p>El ZIP debe contener las fotos nombradas foto-01.jpg, foto-02.jpg, foto-03.jpg… para respetar el orden: mamá, primera foto, cumpleaños y luego la galería.</p>
+    <label for="folder-input"><strong>O seleccionar una carpeta / varias fotos</strong></label>
+    <input id="folder-input" type="file" accept="image/*" multiple webkitdirectory directory>
+    <p>En iPhone puedes seleccionar el archivo ZIP desde Archivos. Las fotos se extraerán dentro del navegador.</p>
+    <div class="editor-actions">
+        <button id="save-editor" type="button">Guardar</button>
+        <button id="close-editor" type="button">Cerrar</button>
+    </div>
+    <div id="editor-status" aria-live="polite">Tus fotos y textos quedan guardados en este dispositivo.</div>
+</section>
+
+<!-- CONTROLES -->
+<div id="controls">
+    <button id="prev">❮ Anterior</button>
+    <div class="page-num" id="label">Portada</div>
+    <button id="next">Siguiente ❯</button>
+</div>
+
+<div class="photo-lightbox" id="photo-lightbox" aria-hidden="true">
+    <button class="photo-lightbox-close" id="photo-lightbox-close" aria-label="Cerrar">×</button>
+    <img id="photo-lightbox-image" alt="Fotografía ampliada">
+</div>
+
+<script>
+(() => {
+    let pageFlip = null;
+    let initialized = false;
+
+    const container = document.getElementById('book-container');
+    const label = document.getElementById('label');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+
+    // Crear las páginas de fotografías antes de iniciar el libro.
+    const marker = document.getElementById('gallery-marker');
+
+    // Galería: fotografías 4 a 61 en parejas.
+    // Las fotografías 62 y 63 quedan cada una en su propia página.
+    for (let p = 4; p <= 60; p += 2) {
+        const page = document.createElement('div');
+        page.className = 'page';
+        page.setAttribute('data-density', 'soft');
+
+        page.innerHTML = `
+            <div class="full-photo-container">
+                <div class="photo-slot-full">Fotografía #${p}</div>
+                <div class="photo-slot-full">Fotografía #${p + 1}</div>
+            </div>
+        `;
+        marker.before(page);
+    }
+
+    for (const photoNumber of [62, 63]) {
+        const finalPhotoPage = document.createElement('div');
+        finalPhotoPage.className = 'page';
+        finalPhotoPage.setAttribute('data-density', 'soft');
+        finalPhotoPage.innerHTML = `
+            <div class="full-photo-container single-photo-page">
+                <div class="photo-slot-full">Fotografía #${photoNumber}</div>
+            </div>
+        `;
+        marker.before(finalPhotoPage);
+    }
+
+    // Contraportada
+    const back = document.createElement('div');
+    back.className = 'page';
+    back.setAttribute('data-density', 'hard');
+    back.style.background = '#f4eee1';
+
+    back.innerHTML = `
+        <div class="info-page-container"
+             style="align-items:center;justify-content:center;text-align:center;">
+
+            <div style="font-size:5rem;">🦁 🦒 🐘</div>
+
+            <h2 style="color:#234368;font-size:2rem;margin-top:15px;">
+                ¡Fin del Álbum!
+            </h2>
+
+            <p style="
+                font-family:'Caveat',cursive;
+                font-size:1.5rem;
+                color:#7f6a55;
+                margin-top:10px;">
+                Guardado para siempre con mucho amor.
+            </p>
+        </div>
+    `;
+
+    marker.before(back);
+    marker.remove();
+
+
+    // Editor: fotos en IndexedDB y textos en el almacenamiento local del dispositivo.
+    function setupAlbumEditor() {
+        const toggle = document.getElementById('edit-toggle');
+        const panel = document.getElementById('editor-panel');
+        const folderInput = document.getElementById('folder-input');
+        const zipInput = document.getElementById('zip-input');
+        const status = document.getElementById('editor-status');
+        const dbName = 'AlbumHernanPrivado';
+        const storeName = 'fotos';
+        const textKey = 'albumHernanTextosV1';
+        let db = null;
+        let activePhotoSlot = null;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 1);
+                request.onupgradeneeded = () => {
+                    const database = request.result;
+                    if (!database.objectStoreNames.contains(storeName)) {
+                        database.createObjectStore(storeName);
+                    }
+                };
+                request.onsuccess = () => { db = request.result; resolve(db); };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function dbRequest(mode, callback) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, mode);
+                const store = tx.objectStore(storeName);
+                const request = callback(store);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        const getPhoto = key => dbRequest('readonly', store => store.get(key));
+        const putPhoto = (key, blob) => dbRequest('readwrite', store => store.put(blob, key));
+
+        function loadTexts() {
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem(textKey) || '{}'); } catch (_) {}
+            document.querySelectorAll('.dotted').forEach((el, i) => {
+                el.dataset.fieldId = 'campo-' + (i + 1);
+                if (saved[el.dataset.fieldId]) el.textContent = saved[el.dataset.fieldId];
+                el.contentEditable = 'false';
+                el.spellcheck = true;
+            });
+        }
+
+        function saveTexts() {
+            const saved = {};
+            document.querySelectorAll('.dotted').forEach(el => {
+                saved[el.dataset.fieldId] = el.textContent.trim();
+            });
+            localStorage.setItem(textKey, JSON.stringify(saved));
+        }
+
+        async function renderPhoto(slot, key) {
+            const blob = await getPhoto(key);
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            slot.classList.add('has-photo');
+            slot.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = 'Foto ' + key;
+            slot.appendChild(img);
+            if (document.body.classList.contains('edit-mode')) {
+                const hint = document.createElement('span');
+                hint.className = 'photo-hint';
+                hint.textContent = 'Toca para cambiar';
+                slot.appendChild(hint);
+            }
+        }
+
+        async function restorePhotos() {
+            for (const slot of document.querySelectorAll('.photo-slot-full')) {
+                if (!slot.dataset.photoId) continue;
+                await renderPhoto(slot, slot.dataset.photoId);
+            }
+        }
+
+        function setEditMode(enabled) {
+            document.body.classList.toggle('edit-mode', enabled);
+            toggle.textContent = enabled ? '✖ Cerrar edición' : '✏️ Editar';
+            panel.classList.toggle('open', enabled);
+            document.querySelectorAll('.dotted').forEach(el => {
+                el.contentEditable = enabled ? 'true' : 'false';
+            });
+            document.querySelectorAll('.photo-slot-full.has-photo').forEach(slot => {
+                const hint = slot.querySelector('.photo-hint');
+                if (enabled && !hint) {
+                    const badge = document.createElement('span');
+                    badge.className = 'photo-hint';
+                    badge.textContent = 'Toca para cambiar';
+                    slot.appendChild(badge);
+                } else if (!enabled && hint) hint.remove();
+            });
+            if (!enabled) saveTexts();
+        }
+
+        function assignPhotoIds() {
+            // Orden de los espacios:
+            // 1. Primera foto con mamá (página 1)
+            // 2. Mi primera foto (página 3)
+            // 3. Mi primer cumpleaños (página 9)
+            // 4. En adelante, las fotos de la galería.
+            const slots = [...document.querySelectorAll('.photo-slot-full')];
+            slots.forEach((slot, index) => {
+                slot.dataset.photoId = 'foto-' + String(index + 1).padStart(2, '0');
+                slot.title = 'Foto ' + String(index + 1).padStart(2, '0');
+            });
+        }
+
+        async function importFiles(fileList) {
+            const files = [...fileList].filter(file => file.type.startsWith('image/'));
+            if (!files.length) {
+                status.textContent = 'No encontré imágenes en la selección.';
+                return;
+            }
+            files.sort((a, b) => {
+                const an = (a.webkitRelativePath || a.name).toLowerCase();
+                const bn = (b.webkitRelativePath || b.name).toLowerCase();
+                return an.localeCompare(bn, 'es', {numeric:true});
+            });
+
+            let imported = 0;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const match = file.name.match(/^(?:foto[-_ ]?)?(\d{1,2})(?:[._ -]|$)/i);
+                const number = match ? Number(match[1]) : i + 1;
+                if (number < 1 || number > 63) continue;
+                const key = 'foto-' + String(number).padStart(2, '0');
+                await putPhoto(key, file);
+                imported++;
+            }
+            await restorePhotos();
+            status.textContent = imported + ' foto(s) guardadas en este dispositivo.';
+        }
+
+        async function importZip(zipFile) {
+            if (!window.JSZip) {
+                status.textContent = 'No se pudo cargar el lector ZIP. Revisa tu conexión e inténtalo otra vez.';
+                return;
+            }
+
+            status.textContent = 'Abriendo ZIP y preparando las fotografías...';
+            const zip = await JSZip.loadAsync(zipFile);
+            const imageEntries = Object.values(zip.files).filter(entry => {
+                if (entry.dir) return false;
+                const name = entry.name.toLowerCase();
+                return /\\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(name);
+            });
+
+            if (!imageEntries.length) {
+                status.textContent = 'El ZIP no contiene imágenes compatibles.';
+                return;
+            }
+
+            const extractedFiles = [];
+            for (const entry of imageEntries) {
+                const blob = await entry.async('blob');
+                const filename = entry.name.split('/').pop();
+                const extension = filename.split('.').pop().toLowerCase();
+                const mimeTypes = {
+                    jpg: 'image/jpeg',
+                    jpeg: 'image/jpeg',
+                    png: 'image/png',
+                    webp: 'image/webp',
+                    gif: 'image/gif',
+                    bmp: 'image/bmp',
+                    heic: 'image/heic'
+                };
+                extractedFiles.push(new File([blob], filename, {
+                    type: blob.type || mimeTypes[extension] || 'application/octet-stream'
+                }));
+            }
+
+            await importFiles(extractedFiles);
+        }
+
+        async function chooseForSlot(slot) {
+            activePhotoSlot = slot;
+            const picker = document.createElement('input');
+            picker.type = 'file';
+            picker.accept = 'image/*';
+            picker.addEventListener('change', async () => {
+                if (!picker.files[0]) return;
+                await putPhoto(slot.dataset.photoId, picker.files[0]);
+                await renderPhoto(slot, slot.dataset.photoId);
+                status.textContent = 'Foto actualizada y guardada en este dispositivo.';
+            });
+            picker.click();
+        }
+
+        toggle.addEventListener('click', () => {
+            setEditMode(!document.body.classList.contains('edit-mode'));
+        });
+        document.getElementById('close-editor').addEventListener('click', () => setEditMode(false));
+        document.getElementById('save-editor').addEventListener('click', () => {
+            saveTexts();
+            setEditMode(false);
+            status.textContent = 'Cambios guardados en este dispositivo.';
+        });
+        folderInput.addEventListener('change', async event => {
+            try { await importFiles(event.target.files); }
+            catch (error) {
+                console.error(error);
+                status.textContent = 'No se pudieron guardar las fotos. Prueba con menos imágenes.';
+            }
+            folderInput.value = '';
+        });
+
+        zipInput.addEventListener('change', async event => {
+            const zipFile = event.target.files && event.target.files[0];
+            if (!zipFile) return;
+            try {
+                await importZip(zipFile);
+            } catch (error) {
+                console.error(error);
+                status.textContent = 'No se pudo leer el ZIP. Comprueba que esté bien creado e inténtalo otra vez.';
+            }
+            zipInput.value = '';
+        });
+
+        const lightbox = document.getElementById('photo-lightbox');
+        const lightboxImage = document.getElementById('photo-lightbox-image');
+        const closeLightbox = () => {
+            lightbox.classList.remove('open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            lightboxImage.removeAttribute('src');
+        };
+        document.getElementById('photo-lightbox-close').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', event => {
+            if (event.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeLightbox();
+        });
+
+        document.addEventListener('click', event => {
+            const slot = event.target.closest('.photo-slot-full');
+            if (!slot) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (document.body.classList.contains('edit-mode')) {
+                chooseForSlot(slot);
+                return;
+            }
+
+            const photo = slot.querySelector('img');
+            if (photo) {
+                lightboxImage.src = photo.src;
+                lightbox.classList.add('open');
+                lightbox.setAttribute('aria-hidden', 'false');
+            }
+        }, true);
+
+        document.addEventListener('input', event => {
+            if (event.target.matches('.dotted[contenteditable="true"]')) saveTexts();
+        });
+
+        assignPhotoIds();
+        loadTexts();
+        openDB().then(restorePhotos).catch(error => {
+            console.error(error);
+            status.textContent = 'El navegador no permitió activar el guardado local.';
+        });
+    }
+
+    setupAlbumEditor();
+
+    function updateControls() {
+        if (!pageFlip) return;
+
+        const current = pageFlip.getCurrentPageIndex();
+        const total = pageFlip.getPageCount();
+
+        if (current === 0) {
+            label.textContent = 'Portada';
+        } else if (current === total - 1) {
+            label.textContent = 'Final';
+        } else {
+            label.textContent = `Pág. ${current} de ${total - 2}`;
+        }
+
+        prev.disabled = current === 0;
+        next.disabled = current === total - 1;
+    }
+
+    function initializeBook() {
+        if (initialized) return;
+
+        if (!window.St || !window.St.PageFlip) {
+            label.textContent = 'Error al cargar';
+            console.error('No se pudo cargar PageFlip.');
+            return;
+        }
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        const isPortrait = height >= width;
+
+        pageFlip = new St.PageFlip(container, {
+            width: isPortrait ? 380 : 550,
+            height: isPortrait ? 600 : 400,
+
+            size: 'stretch',
+
+            minWidth: 250,
+            maxWidth: 700,
+
+            minHeight: 300,
+            maxHeight: 950,
+
+            autoSize: true,
+
+            maxShadowOpacity: 0.45,
+
+            showCover: true,
+
+            usePortrait: true,
+
+            mobileScrollSupport: false,
+
+            flippingTime: 650,
+
+            useMouseEvents: true,
+
+            swipeDistance: 20,
+
+            clickEventForward: true,
+
+            disableFlipByClick: false
+        });
+
+        pageFlip.loadFromHTML(
+            container.querySelectorAll('.page')
+        );
+
+        pageFlip.on('flip', updateControls);
+
+        pageFlip.on('changeOrientation', updateControls);
+
+        initialized = true;
+
+        updateControls();
+    }
+
+    // Botones de navegación
+    prev.addEventListener('click', () => {
+        if (pageFlip) {
+            pageFlip.flipPrev();
+        }
+    });
+
+    next.addEventListener('click', () => {
+        if (pageFlip) {
+            pageFlip.flipNext();
+        }
+    });
+
+    // Inicialización cuando el documento está listo.
+    if (document.readyState === 'complete') {
+        initializeBook();
+    } else {
+        window.addEventListener('load', initializeBook, { once: true });
+    }
+
+})();
+</script>
+
+</body>
+</html>
